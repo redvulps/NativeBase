@@ -1,4 +1,4 @@
-import React, { memo, forwardRef } from 'react';
+import React, { memo, forwardRef, RefObject } from 'react';
 //@ts-ignore
 import stableHash from 'stable-hash';
 import { Pressable, IPressableProps } from '../Pressable';
@@ -130,7 +130,7 @@ const RadioComponent = memo(
               <Box {..._interactionBox} />
               {/* radio */}
               <Center {...resolvedProps}>
-                {icon && sizedIcon && isChecked ? (
+                {icon && isChecked && sizedIcon ? (
                   sizedIcon()
                 ) : (
                   <CircleIcon {..._icon} opacity={isChecked ? 1 : 0} />
@@ -165,11 +165,11 @@ const Radio = (
     { ...formControlContext, ...contextState },
     props
   );
-  const inputRef = React.useRef(null);
+  const inputRef = React.useRef<HTMLElement>(null);
   const radioState = useRadio(
     { ...combinedProps, 'aria-label': props.accessibilityLabel, children },
     contextState.state ?? {},
-    inputRef
+    inputRef as RefObject<HTMLElement>
   );
 
   // eslint-disable-next-line react-hooks/exhaustive-deps

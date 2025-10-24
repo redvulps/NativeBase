@@ -2,6 +2,7 @@ import type { IIconProps } from '../../primitives';
 import type { ICollapseProps } from '../../composites/Collapse';
 import type { MutableRefObject } from 'react';
 import type { InterfaceBoxProps } from '../../primitives/Box/types';
+import React from 'react';
 
 export type IAccordionProps = ICollapseProps & {
   allowMultiple?: boolean;
@@ -38,25 +39,25 @@ export type IAccordionIconProps = IIconProps;
 
 export type IAccordionComponentType = ((
   props: IAccordionProps & { ref?: MutableRefObject<any> }
-) => JSX.Element) & {
+) => React.JSX.Element) & {
   Item: React.MemoExoticComponent<
     (
       props: IAccordionItemProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
   Summary: React.MemoExoticComponent<
     (
       props: IAccordionSummaryProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
   Details: React.MemoExoticComponent<
     (
       props: IAccordionDetailsProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
   Icon: React.MemoExoticComponent<
     (
       props: IAccordionIconProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
 };

@@ -4,6 +4,7 @@ import type { ColorSchemeType, PlatformProps } from '../../../components/types';
 
 import type { CustomProps, VariantType } from '../../types';
 import type { ThemeComponentSizeType } from '../../../components/types/utils';
+
 export interface InterfaceIconButtonProps
   extends Omit<
       InterfacePressableProps<InterfaceIconButtonProps>,
@@ -25,6 +26,8 @@ export interface InterfaceIconButtonProps
       | 'onPress'
       | 'onPressIn'
       | 'onPressOut'
+      | 'onBlur'
+      | 'onFocus'
       | 'style'
       | 'size'
       | '_light'
@@ -56,7 +59,7 @@ export interface InterfaceIconButtonProps
   /**
    * The icon to be used. Refer to the Icon section of the docs for the available icon options.
    */
-  icon?: JSX.Element;
+  icon?: React.JSX.Element;
   /**
    * Props to be passed to the icon used inside of IconButton.
    */

@@ -19,7 +19,7 @@ export interface InterfaceSpinnerProps
   //   | 'stroked'
   //   | 'squareDotted';
   // duration?: number;
-  // renderProp?: JSX.Element | JSX.Element[];
+  // renderProp?: React.JSX.Element | React.JSX.Element[];
 }
 
 export type ISpinnerProps = InterfaceSpinnerProps & CustomProps<'Spinner'>;

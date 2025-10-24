@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { Children, forwardRef, memo, useRef } from 'react';
 import Box from '../../primitives/Box';
 import type { ITabsProps } from './types';
 import { useThemeProps } from '../../../hooks';
 import { TabsContext } from './Context';
 import { Item } from '@react-stately/collections';
-import { useTabsState } from '@react-stately/tabs';
+import { useTabListState } from '@react-stately/tabs';
 import TabViews from './TabViews';
 import TabBar from './TabBar';
 import { useTabs } from '@react-native-aria/tabs';
@@ -13,7 +13,7 @@ import { useHasResponsiveProps } from '../../../hooks/useHasResponsiveProps';
 const getTabsAndBars = (children: any) => {
   let bars: any = [];
   let views: any = [];
-  let items = React.Children.toArray(children);
+  const items = Children.toArray(children);
   let tabBarProps: any = { props: {}, ref: undefined };
   let tabViewsProps = { props: {}, ref: undefined };
   items.forEach((item: any) => {
@@ -57,7 +57,7 @@ const Tabs = ({ children, ...props }: ITabsProps, ref: any) => {
     align,
     ...newProps
   } = useThemeProps('Tabs', props);
-  // useTabsState needs collection children.
+  // useTabListState needs collection children.
   const collectionChildren = convertToCollectionItems(children);
   const { tabBarProps, tabViewsProps } = getTabsAndBars(children);
   const mappedProps = {
@@ -70,8 +70,8 @@ const Tabs = ({ children, ...props }: ITabsProps, ref: any) => {
     onSelectionChange: (e: any) => onChange && onChange(parseInt(e)),
     keyboardActivation: props.keyboardActivation,
   };
-  // useTabsState needs collection children.
-  let state = useTabsState(mappedProps);
+  // useTabListState needs collection children.
+  const state = useTabListState(mappedProps);
   const setAlign = () => {
     switch (align) {
       case 'start':
@@ -84,8 +84,13 @@ const Tabs = ({ children, ...props }: ITabsProps, ref: any) => {
         return 'flex-start';
     }
   };
-  let tablistRef = React.useRef<any>();
-  let { tabListProps, tabPanelProps } = useTabs(mappedProps, state, tablistRef);
+  const tablistRef = useRef<any>(null);
+  const { tabListProps, tabPanelProps } = useTabs(
+    mappedProps,
+    state as any,
+    tablistRef
+  );
+
   //TODO: refactor for responsive prop
   if (useHasResponsiveProps(props)) {
     return null;
@@ -120,4 +125,4 @@ const Tabs = ({ children, ...props }: ITabsProps, ref: any) => {
     </TabsContext.Provider>
   );
 };
-export default React.memo(React.forwardRef(Tabs));
+export default memo(forwardRef(Tabs));

@@ -19,7 +19,7 @@ export type InterfaceCollapseProps = InterfaceBoxProps<ICollapseProps> & {
 export type ICollapseProps = InterfaceCollapseProps & CustomProps<'Box'>;
 
 function usePrevious(value: any) {
-  const ref = useRef();
+  const ref = useRef(null);
   function updatePrevious(newVal: any) {
     ref.current = newVal;
   }
@@ -69,11 +69,11 @@ const Collapse = (
     animatedStyle = {
       height: isOpen ? endingHeight : defaultStartHeight,
     };
-    let callback = onAnimationEnd ? onAnimationEnd : () => {};
+    const callback = onAnimationEnd ? onAnimationEnd : () => {};
     LayoutAnimation.configureNext(CustomLayoutLinear, callback());
   };
 
-  let wasOpen = usePrevious(isOpen);
+  const wasOpen = usePrevious(isOpen);
   if (!isNil(wasOpen.value) && wasOpen.value !== isOpen) {
     animateView();
     wasOpen.updatePrevious(isOpen);

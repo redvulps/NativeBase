@@ -48,7 +48,7 @@ const Checkbox = (
     defaultSelected: combinedProps.defaultIsChecked,
     isSelected: combinedProps.isChecked,
   });
-  const _ref = React.useRef();
+  const _ref = React.useRef(null);
   const mergedRef = mergeRefs([ref, _ref]);
 
   // Swap hooks depending on whether this checkbox is inside a CheckboxGroup.
@@ -107,7 +107,7 @@ const CheckboxComponent = React.memo(
     isPressed: isPressedProp,
     isFocused: isFocusedProp,
   }: any) => {
-    const _ref = React.useRef();
+    const _ref = React.useRef(null);
     const { hoverProps, isHovered } = useHover();
     const { pressableProps, isPressed } = useIsPressed();
     const { focusProps, isFocused } = useFocus();

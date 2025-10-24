@@ -38,6 +38,5 @@ const FlatListComponent = <ItemT extends any>(
 };
 
 export const FlatList = forwardRef(FlatListComponent) as <ItemT>(
-  props: IFlatListProps<ItemT>,
-  ref: any
-) => any;
+  props: IFlatListProps<ItemT>
+) => React.ReactElement | null;

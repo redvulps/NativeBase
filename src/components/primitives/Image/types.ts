@@ -15,6 +15,7 @@ export interface InterfaceImageProps
       | 'height'
       | 'width'
       | 'source'
+      | 'tintColor'
     >,
     StyledProps {
   /**
@@ -40,7 +41,7 @@ export interface InterfaceImageProps
   /**
    * In the event of an error loading the src, specify a fallback JSX Element.
    */
-  fallbackElement?: JSX.Element | JSX.Element[];
+  fallbackElement?: React.JSX.Element | React.JSX.Element[];
   /**
    * specify a source for image.
    */

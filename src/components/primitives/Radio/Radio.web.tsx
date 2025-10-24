@@ -17,6 +17,7 @@ import { CircleIcon } from '../Icon/Icons';
 import { useHasResponsiveProps } from '../../../hooks/useHasResponsiveProps';
 import { combineContextAndProps, isEmptyObj } from '../../../utils';
 import { useFormControlContext } from '../../composites/FormControl';
+import { RefObject } from '@testing-library/react-native/build/types';
 const RadioComponent = memo(
   forwardRef(
     (
@@ -87,7 +88,7 @@ const RadioComponent = memo(
             <Box {..._interactionBox} />
             {/* Radio */}
             <Center {...resolvedProps}>
-              {icon && sizedIcon && isChecked ? (
+              {icon && isChecked && sizedIcon ? (
                 sizedIcon()
               ) : (
                 <CircleIcon {..._icon} opacity={isChecked ? 1 : 0} />
@@ -147,11 +148,11 @@ const Radio = (
     props
   );
 
-  const inputRef = React.useRef(null);
+  const inputRef = React.useRef<HTMLElement>(null);
   const radioState = useRadio(
     { ...combinedProps, 'aria-label': props.accessibilityLabel, children },
     contextState.state ?? {},
-    inputRef
+    inputRef as RefObject<HTMLElement>
   );
 
   //@ts-ignore

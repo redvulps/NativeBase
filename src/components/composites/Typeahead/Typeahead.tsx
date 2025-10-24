@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { RefObject } from 'react';
 import { useButton } from '@react-native-aria/button';
 import { ComboBoxState, useComboBoxState } from '@react-stately/combobox';
 import { useComboBox } from '@react-native-aria/combobox';
 import { useListBox, useOption } from '@react-native-aria/listbox';
-import { ScrollView, findNodeHandle, Platform } from 'react-native';
+import {
+  ScrollView,
+  findNodeHandle,
+  Platform,
+  TextInput,
+  Touchable,
+  View,
+} from 'react-native';
 import { Item } from '@react-stately/collections';
 import Box from '../../primitives/Box';
 import { Pressable } from '../../primitives/Pressable';
@@ -80,14 +87,14 @@ export const Typeahead = React.forwardRef(
 const ComboBoxImplementation = React.forwardRef(
   (props: IComboBoxProps, ref?: any) => {
     const [layoutProps] = extractInObject(props, layoutPropsList);
-    let state = useComboBoxState(props);
+    const state = useComboBoxState(props);
 
-    let triggerRef = React.useRef(null);
-    let inputRef = React.useRef(null);
-    let listBoxRef = React.useRef(null);
-    let popoverRef = React.useRef(null);
+    const triggerRef = React.useRef<Touchable>(null);
+    const inputRef = React.useRef<TextInput>(null);
+    const listBoxRef = React.useRef<View>(null);
+    const popoverRef = React.useRef<View>(null);
 
-    let {
+    const {
       buttonProps: triggerProps,
       inputProps,
       listBoxProps,
@@ -95,10 +102,10 @@ const ComboBoxImplementation = React.forwardRef(
     } = useComboBox(
       {
         ...props,
-        inputRef,
-        buttonRef: triggerRef,
-        listBoxRef,
-        popoverRef,
+        inputRef: inputRef as RefObject<TextInput>,
+        buttonRef: triggerRef as RefObject<Touchable>,
+        listBoxRef: listBoxRef as RefObject<View>,
+        popoverRef: popoverRef as RefObject<View>,
         menuTrigger: 'input',
       },
       state
@@ -112,7 +119,7 @@ const ComboBoxImplementation = React.forwardRef(
       return props.toggleIcon;
     };
 
-    let { buttonProps } = useButton(triggerProps);
+    const { buttonProps } = useButton(triggerProps);
 
     return (
       <Box flexDirection="row" {...layoutProps} ref={ref}>
@@ -157,15 +164,15 @@ type IListBoxProps = {
 };
 
 function ListBoxPopup(props: IListBoxProps) {
-  let { popoverRef, listBoxRef, state, dropdownHeight, label } = props;
+  const { popoverRef, listBoxRef, state, dropdownHeight, label } = props;
 
-  let { listBoxProps } = useListBox(
+  const { listBoxProps } = useListBox(
     {
       label,
-      autoFocus: state.focusStrategy,
+      autoFocus: !!state.focusStrategy,
       disallowEmptySelection: true,
     },
-    state,
+    state as any,
     listBoxRef
   );
 
@@ -195,12 +202,12 @@ function ListBoxPopup(props: IListBoxProps) {
 function Option({ item, state }: { item: any; state: ComboBoxState<any> }) {
   const searchItemStyle = useThemeProps('TypeAheadSearchItem', {});
 
-  let ref = React.useRef(null);
-  let isDisabled = state.disabledKeys.has(item.key);
-  let isSelected = state.selectionManager.isSelected(item.key);
-  let isFocused = state.selectionManager.focusedKey === item.key;
+  const ref = React.useRef<HTMLElement>(null);
+  const isDisabled = state.disabledKeys.has(item.key);
+  const isSelected = state.selectionManager.isSelected(item.key);
+  const isFocused = state.selectionManager.focusedKey === item.key;
 
-  let { optionProps } = useOption(
+  const { optionProps } = useOption(
     {
       key: item.key,
       isDisabled,
@@ -208,8 +215,8 @@ function Option({ item, state }: { item: any; state: ComboBoxState<any> }) {
       shouldFocusOnHover: true,
       shouldUseVirtualFocus: true,
     },
-    state,
-    ref
+    state as any,
+    ref as RefObject<HTMLElement>
   );
 
   let backgroundColor = searchItemStyle.backgroundColor;

@@ -14,7 +14,7 @@ const Avatar = ({ children, ...props }: IAvatarProps, ref: any) => {
   );
 
   let Badge = <></>;
-  const remainingChildren: JSX.Element[] = [];
+  const remainingChildren: React.JSX.Element[] = [];
   //  Pop Badge from children
   React.Children.map(children, (child) => {
     if (

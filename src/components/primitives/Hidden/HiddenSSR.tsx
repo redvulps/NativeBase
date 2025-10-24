@@ -61,7 +61,7 @@ export const HiddenSSR = React.memo(({ children, ...props }: IHiddenProps) => {
     }
   }
 
-  return React.cloneElement(children, {
+  return React.cloneElement<any>(children, {
     display: display,
   });
 });

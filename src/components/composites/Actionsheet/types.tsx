@@ -2,6 +2,7 @@ import type { InterfaceButtonProps } from '../../primitives/Button/types';
 import type { InterfaceBoxProps } from '../../primitives/Box';
 import type { MutableRefObject } from 'react';
 import type { CustomProps } from '../../../components/types';
+import React from 'react';
 
 export interface InterfaceActionsheetProps
   extends InterfaceBoxProps<IActionsheetProps> {
@@ -57,26 +58,26 @@ export interface IActionsheetItemProps
 
 export type IActionsheetComponentType = ((
   props: IActionsheetProps & { ref?: MutableRefObject<any> }
-) => JSX.Element) & {
+) => React.JSX.Element) & {
   Content: React.MemoExoticComponent<
     (
       props: IActionsheetContentProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
   Item: React.MemoExoticComponent<
     (
       props: IActionsheetItemProps & { ref?: MutableRefObject<any> }
-    ) => JSX.Element
+    ) => React.JSX.Element
   >;
   // Header: React.MemoExoticComponent<
   //   (
   //     props: IActionsheetHeaderProps & { ref?: MutableRefObject<any> }
-  //   ) => JSX.Element
+  //   ) => React.JSX.Element
   // >;
   // Footer: React.MemoExoticComponent<
   //   (
   //     props: IActionsheetFooterProps & { ref?: MutableRefObject<any> }
-  //   ) => JSX.Element
+  //   ) => React.JSX.Element
   // >;
 };
 

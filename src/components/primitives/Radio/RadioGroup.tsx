@@ -21,7 +21,7 @@ const RadioGroup = (
 ) => {
   const formControlContext = useFormControlContext();
 
-  const state = useRadioGroupState(props);
+  const state = useRadioGroupState(props as any);
   const radioGroupState = useRadioGroup(
     { ...formControlContext, ...props, 'aria-label': props.accessibilityLabel },
     state

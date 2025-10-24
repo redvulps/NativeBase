@@ -9,7 +9,19 @@ import type { CustomProps, ThemeComponentSizeType } from '../../types/utils';
 export interface InterfaceIconProps
   extends Omit<
       SvgProps,
-      'opacity' | 'stroke' | 'height' | 'width' | 'transform' | 'color'
+      | 'opacity'
+      | 'stroke'
+      | 'height'
+      | 'width'
+      | 'transform'
+      | 'color'
+      | 'fontFamily'
+      | 'fontSize'
+      | 'fontWeight'
+      | 'fontStyle'
+      | 'fontVariant'
+      | 'letterSpacing'
+      | 'textDecoration'
     >,
     StyledProps,
     PlatformProps<IIconProps> {
@@ -40,7 +52,7 @@ export interface InterfaceIconProps
   /**
    *
    */
-  children?: JSX.Element[] | JSX.Element;
+  children?: React.JSX.Element[] | React.JSX.Element;
   /**
    *
    */
@@ -63,7 +75,7 @@ export interface IcreateIconProps {
   /**
    * Path element of the icon.
    */
-  path?: JSX.Element[] | JSX.Element;
+  path?: React.JSX.Element[] | React.JSX.Element;
   /**
    * The path of the SVG icon.
    */

@@ -47,6 +47,8 @@ export interface NativeBaseProviderProps {
   // Refer https://github.com/th3rdwave/react-native-safe-area-context#testing
 }
 
+const majorReactVersion = parseInt(React.version, 10);
+
 const NativeBaseProvider = (props: NativeBaseProviderProps) => {
   const {
     colorModeManager,
@@ -94,7 +96,11 @@ const NativeBaseProvider = (props: NativeBaseProviderProps) => {
             <OverlayProvider isSSR>
               <ToastProvider>
                 <InitializeToastRef />
-                <SSRProvider>{children}</SSRProvider>
+                {majorReactVersion > 18 ? (
+                  children
+                ) : (
+                  <SSRProvider>{children}</SSRProvider>
+                )}
               </ToastProvider>
             </OverlayProvider>
           </HybridProvider>

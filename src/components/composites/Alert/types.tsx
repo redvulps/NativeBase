@@ -2,6 +2,7 @@ import type { MutableRefObject } from 'react';
 import type { InterfaceBoxProps } from '../../../components/primitives/Box';
 import type { IIconProps } from '../../primitives';
 import type { ColorSchemeType, CustomProps, VariantType } from '../../types';
+import React from 'react';
 
 export interface InterfaceAlertProps extends InterfaceBoxProps<IAlertProps> {
   /** The status of the alert
@@ -27,9 +28,11 @@ export interface IAlertIconProps extends IIconProps {}
 
 export type IAlertComponentType = ((
   props: IAlertProps & { ref?: MutableRefObject<any> }
-) => JSX.Element) & {
+) => React.JSX.Element) & {
   Icon: React.MemoExoticComponent<
-    (props: IAlertIconProps & { ref?: MutableRefObject<any> }) => JSX.Element
+    (
+      props: IAlertIconProps & { ref?: MutableRefObject<any> }
+    ) => React.JSX.Element
   >;
 };
 
