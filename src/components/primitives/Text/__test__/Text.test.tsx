@@ -7,8 +7,6 @@ import { NativeBaseProvider } from '../../../../core/NativeBaseProvider';
 import { theme as defaultTheme } from '../../../../theme';
 import { Platform } from 'react-native';
 
-jest.useFakeTimers();
-
 const theme = {
   ...defaultTheme,
   fontConfig: {
@@ -202,20 +200,18 @@ describe('Text component', () => {
   });
 
   it('tests letterSpacing in em from token in text ', () => {
-    Platform.OS = 'web';
-    try {
-      render(
-        <Provider>
-          <Text letterSpacing="2xl" testID="test">
-            This is a text
-          </Text>
-        </Provider>
-      );
-    } catch (e) {
-      expect(e.message).toContain(`"letterSpacing": "0.1em"`);
-    } finally {
-      Platform.OS = 'ios';
-    }
+    const originalOS = Platform.OS as any;
+    (Platform as any).OS = 'web';
+    const { getByTestId } = render(
+      <Provider>
+        <Text letterSpacing="2xl" testID="test">
+          This is a text
+        </Text>
+      </Provider>
+    );
+    const text = getByTestId('test');
+    expect(text.props.style.letterSpacing).toBe('0.1em');
+    (Platform as any).OS = originalOS;
   });
 
   it('tests lineHeight and letterSpacing in px', () => {
