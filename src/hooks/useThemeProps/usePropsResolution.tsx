@@ -230,9 +230,12 @@ export const usePropsResolutionWithComponentTheme = (
   }
   if (!isEmpty(componentTheme)) extendedTheme.push(componentTheme);
 
+  // Resolve a portion of the component theme (baseStyle/variants/sizes)
+  // against a given set of effective props.
   const resolveComponentTheme = (
     themeType: Array<string>,
-    providedTheme: any
+    providedTheme: any,
+    effectiveProps: any
   ): any => {
     try {
       if (themeType[1]) {
@@ -240,7 +243,7 @@ export const usePropsResolutionWithComponentTheme = (
           ? providedTheme[themeType[0]][themeType[1]]
           : providedTheme[themeType[0]][themeType[1]]({
               theme,
-              ...incomingWithDefaultProps,
+              ...effectiveProps,
               ...colorModeProps,
             });
       } else {
@@ -248,7 +251,7 @@ export const usePropsResolutionWithComponentTheme = (
           ? providedTheme[themeType[0]]
           : providedTheme[themeType[0]]({
               theme,
-              ...incomingWithDefaultProps,
+              ...effectiveProps,
               ...colorModeProps,
             });
       }
@@ -286,7 +289,8 @@ export const usePropsResolutionWithComponentTheme = (
     cleanIncomingProps
   );
 
-  // STEP 1.5: resolving component theme
+  // STEP 1.5: resolve baseStyle using incoming/default props
+  // Variant and size are resolved AFTER we flatten responsive/pseudo props.
   let combinedBaseStyle = {};
   let combinedVariantStyle = {};
   let combinedSizeStyle = {};
@@ -294,39 +298,62 @@ export const usePropsResolutionWithComponentTheme = (
     if (extededComponentTheme.baseStyle) {
       combinedBaseStyle = {
         ...combinedBaseStyle,
-        ...resolveComponentTheme(['baseStyle'], extededComponentTheme),
+        ...resolveComponentTheme(
+          ['baseStyle'],
+          extededComponentTheme,
+          incomingWithDefaultProps
+        ),
       };
     }
-    if (incomingWithDefaultProps.variant) {
-      if (extededComponentTheme.variants) {
-        combinedVariantStyle = {
-          ...combinedVariantStyle,
-          ...resolveComponentTheme(
-            ['variants', incomingWithDefaultProps.variant],
-            extededComponentTheme
-          ),
-        };
-      }
+    // Pre-resolve variant and size using incoming/default props so defaultProps
+    // (e.g., size from theme) apply even without any responsive/pseudo context.
+    if (incomingWithDefaultProps.variant && extededComponentTheme.variants) {
+      combinedVariantStyle = {
+        ...combinedVariantStyle,
+        ...resolveComponentTheme(
+          ['variants', incomingWithDefaultProps.variant],
+          extededComponentTheme,
+          incomingWithDefaultProps
+        ),
+      };
     }
+
     if (
-      incomingWithDefaultProps.size &&
-      extededComponentTheme?.sizes &&
-      extededComponentTheme?.sizes[incomingWithDefaultProps.size]
+      incomingWithDefaultProps.size !== undefined &&
+      extededComponentTheme?.sizes
     ) {
-      if (
-        typeof extededComponentTheme.sizes[incomingWithDefaultProps.size] ===
-          'string' ||
-        typeof extededComponentTheme.sizes[incomingWithDefaultProps.size] ===
-          'number'
-      ) {
-        incomingWithDefaultProps.size =
-          extededComponentTheme.sizes[incomingWithDefaultProps.size];
-      } else {
+      const preSizeVal = incomingWithDefaultProps.size;
+      const def = extededComponentTheme?.sizes?.[preSizeVal];
+      if (typeof def === 'string' || typeof def === 'number') {
+        incomingWithDefaultProps.size = def;
+      } else if (def !== undefined) {
         combinedSizeStyle = {
           ...combinedSizeStyle,
           ...resolveComponentTheme(
-            ['sizes', incomingWithDefaultProps.size],
-            extededComponentTheme
+            ['sizes', preSizeVal],
+            extededComponentTheme,
+            incomingWithDefaultProps
+          ),
+        };
+        incomingWithDefaultProps.size = undefined;
+      }
+    } else if (
+      incomingWithDefaultProps.size === undefined &&
+      extededComponentTheme?.sizes &&
+      Object.keys(extededComponentTheme.sizes || {}).length === 1
+    ) {
+      // If there's exactly one size defined in the theme, treat it as a default.
+      const onlyKey = Object.keys(extededComponentTheme.sizes)[0];
+      const onlyDef = extededComponentTheme.sizes[onlyKey];
+      if (typeof onlyDef === 'string' || typeof onlyDef === 'number') {
+        incomingWithDefaultProps.size = onlyDef;
+      } else if (onlyDef !== undefined) {
+        combinedSizeStyle = {
+          ...combinedSizeStyle,
+          ...resolveComponentTheme(
+            ['sizes', onlyKey],
+            extededComponentTheme,
+            incomingWithDefaultProps
           ),
         };
         incomingWithDefaultProps.size = undefined;
@@ -372,6 +399,62 @@ export const usePropsResolutionWithComponentTheme = (
     ...flattenProps,
     ...responsivelyResolvedProps,
   };
+  // Re-resolve variant and size AFTER responsive/pseudo props have been flattened
+  // so that values provided inside pseudo props (e.g., _dark/_ios) or responsive
+  // arrays are honored by the component theme.
+  extendedTheme.map((extededComponentTheme: any) => {
+    // Resolve variant styles
+    if (
+      flattenProps.variant &&
+      extededComponentTheme.variants &&
+      extededComponentTheme.variants[flattenProps.variant]
+    ) {
+      combinedVariantStyle = {
+        ...combinedVariantStyle,
+        ...resolveComponentTheme(
+          ['variants', flattenProps.variant],
+          extededComponentTheme,
+          flattenProps
+        ),
+      };
+    }
+
+    // Resolve size styles or map primitive size tokens
+    if (flattenProps.size !== undefined && extededComponentTheme?.sizes) {
+      const sizeVal: any = flattenProps.size;
+      // When theme.sizes[size] is a primitive token, map it directly.
+      const mapPrimitive = (token: any) => {
+        const def = extededComponentTheme?.sizes?.[token];
+        if (typeof def === 'string' || typeof def === 'number') {
+          return def;
+        }
+        return token;
+      };
+
+      if (Array.isArray(sizeVal)) {
+        // Map each responsive entry when possible.
+        flattenProps.size = sizeVal.map((t) => mapPrimitive(t));
+      } else if (extededComponentTheme?.sizes?.[sizeVal] !== undefined) {
+        const def = extededComponentTheme.sizes[sizeVal];
+        if (typeof def === 'string' || typeof def === 'number') {
+          // Replace size with the primitive token it maps to.
+          flattenProps.size = def;
+        } else {
+          // Size maps to an object/function -> treat it as style overrides.
+          combinedSizeStyle = {
+            ...combinedSizeStyle,
+            ...resolveComponentTheme(
+              ['sizes', sizeVal],
+              extededComponentTheme,
+              flattenProps
+            ),
+          };
+          // Remove size so it doesn't conflict with resolved styles.
+          flattenProps.size = undefined;
+        }
+      }
+    }
+  });
   // STEP 3: Pass it to baseStyle, then variant and then size and resolve them.
 
   // NOTE: Resoloving baseStyle
@@ -474,6 +557,16 @@ export const usePropsResolutionWithComponentTheme = (
     { ...defaultStyles, ...flattenProps },
     defaultSpecificity
   );
+
+  // Back-compat for Slider theme shapes across v3/v33x: expose sliderSize when only
+  // sliderTrackHeight is present so tests (and apps) relying on either continue to work.
+  if (
+    typeof flattenProps?.sliderSize === 'undefined' &&
+    typeof flattenProps?.sliderTrackHeight !== 'undefined'
+  ) {
+    // @ts-ignore
+    flattenProps.sliderSize = flattenProps.sliderTrackHeight;
+  }
 
   const resolvedProps = omitUndefined({
     ...flattenProps,
