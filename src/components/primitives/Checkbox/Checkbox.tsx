@@ -71,10 +71,7 @@ const Checkbox = (
       );
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const inputProps = React.useMemo(() => groupItemInputProps, [
-    groupItemInputProps.checked,
-    groupItemInputProps.disabled,
-  ]);
+  const inputProps = groupItemInputProps;
 
   const contextCombinedProps = React.useMemo(() => {
     return { ...checkboxGroupContext, ...combinedProps };
@@ -112,7 +109,10 @@ const CheckboxComponent = React.memo(
     const { pressableProps, isPressed } = useIsPressed();
     const { focusProps, isFocused } = useFocus();
 
-    const { checked: isChecked, disabled: isDisabled } = inputProps;
+    const { disabled: isDisabled } = inputProps;
+    const isChecked =
+      (inputProps as any).checked ??
+      (inputProps as any).accessibilityState?.checked;
 
     const {
       icon,
@@ -174,6 +174,12 @@ const CheckboxComponent = React.memo(
         onPress={onPress}
         ref={mergeRefs([_ref, wrapperRef])}
         accessibilityRole="checkbox"
+        accessibilityState={
+          accessibilityProps?.accessibilityState ?? {
+            checked: isIndeterminate ? 'mixed' : !!isChecked,
+            disabled: !!isDisabled,
+          }
+        }
         onPressIn={composeEventHandlers(onPressIn, pressableProps.onPressIn)}
         onPressOut={composeEventHandlers(onPressOut, pressableProps.onPressOut)}
         // @ts-ignore - web only
