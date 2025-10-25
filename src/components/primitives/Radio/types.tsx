@@ -136,8 +136,8 @@ export interface IRadioGroupProps extends IStackProps {
    */
   // TODO: removing
   // children?:
-  //   | React.ReactElement<IRadioProps>
-  //   | React.ReactElement<IRadioProps>[];
+  //   | React.React.JSX.Element<IRadioProps>
+  //   | React.React.JSX.Element<IRadioProps>[];
   /**
    * The callback fired when any children radio is checked or unchecked.
    */
@@ -162,9 +162,13 @@ export type IUseRadioGroupReturnType = {
   };
 };
 
-export type IRadioComponentType = ((props: IRadioProps) => ReactElement) & {
+export type IRadioComponentType = ((
+  props: IRadioProps
+) => React.JSX.Element) & {
   Group: React.MemoExoticComponent<
-    (props: IRadioGroupProps & { ref?: MutableRefObject<any> }) => ReactElement
+    (
+      props: IRadioGroupProps & { ref?: MutableRefObject<any> }
+    ) => React.JSX.Element
   >;
 };
 
